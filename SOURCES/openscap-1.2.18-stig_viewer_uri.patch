@@ -1,0 +1,34 @@
+From 7055435e29e1d30e691611afc78921a60d0f3efa Mon Sep 17 00:00:00 2001
+From: Alexander Bergmann <abergmann@suse.com>
+Date: Mon, 23 Sep 2019 10:05:03 +0200
+Subject: [PATCH] Add new STIG Viewer URI public.cyber.mil and be backward
+ compatible in maint-1.2
+
+---
+ src/XCCDF/result.c | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/src/XCCDF/result.c b/src/XCCDF/result.c
+index 74c644d6a..f389813d5 100644
+--- a/src/XCCDF/result.c
++++ b/src/XCCDF/result.c
+@@ -47,7 +47,8 @@
+ #include "source/oscap_source_priv.h"
+ 
+ // References containing STIG Rule IDs can be found by their href attribute, it must match the following url
+-static const char *DISA_STIG_VIEWER_HREF = "http://iase.disa.mil/stigs/Pages/stig-viewing-guidance.aspx";
++static const char *DISA_STIG_VIEWER_HREF[] = { "http://iase.disa.mil/stigs/Pages/stig-viewing-guidance.aspx",
++					       "https://public.cyber.mil/stigs/srg-stig-tools/" };
+ 
+ // constants
+ static const xccdf_numeric XCCDF_SCORE_MAX_DAFAULT = 100.0f;
+@@ -1096,7 +1097,8 @@ xmlNode *xccdf_rule_result_to_dom(struct xccdf_rule_result *result, xmlDoc *doc,
+ 		struct oscap_reference_iterator *references = xccdf_item_get_references(XRULE(item));
+ 		while (oscap_reference_iterator_has_more(references)) {
+ 			struct oscap_reference *ref = oscap_reference_iterator_next(references);
+-			if (strcmp(oscap_reference_get_href(ref), DISA_STIG_VIEWER_HREF) == 0) {
++			if (strcmp(oscap_reference_get_href(ref), DISA_STIG_VIEWER_HREF[0]) == 0 ||
++			    strcmp(oscap_reference_get_href(ref), DISA_STIG_VIEWER_HREF[1]) == 0) {
+ 				stig_rule_id = oscap_reference_get_title(ref);
+ 				break;
+ 			}
