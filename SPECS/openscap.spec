@@ -1,6 +1,6 @@
 Name:           openscap
 Version:        1.3.2
-Release:        6%{?dist}
+Release:        9%{?dist}
 Summary:        Set of open source libraries enabling integration of the SCAP line of standards
 Group:          System Environment/Libraries
 License:        LGPLv2+
@@ -13,6 +13,14 @@ Patch3:         03-fix-cmake-test-for-libcap-xattr-h.patch
 Patch4:         04-oscap-podman-detect-ambiguous-targets.patch
 Patch5:         openscap-1.3.2-covscan_ux_fix.patch
 Patch6:         openscap-1.3.3-fix-cmake-findacl.patch
+Patch7:         openscap-1.3.3-systemdunit-segfault.patch
+Patch8:         openscap-1.3.3-textfilecontent-crash.patch
+Patch9:         openscap-1.3.3-ansible-newlines.patch
+Patch10:        openscap-1.2.18-oscap-ssh-sudo.patch
+Patch11:        openscap-1.3.3-remove-useless-warnings.patch
+Patch12:        openscap-1.3.3-remove-useless-warnings-tests.patch
+Patch13:        openscap-1.3.3-rpmverifyfile-tests.patch
+Patch14:        openscap-1.3.3-generate-guide-tailoring.patch
 # END PATCHES FOR 1.3.2
 BuildRequires:  cmake >= 2.6
 BuildRequires:  swig libxml2-devel libxslt-devel perl-generators perl-XML-Parser
@@ -137,6 +145,14 @@ for developing applications that use %{name}-engine-sce.
 %patch4 -p1
 %patch5 -p1
 %patch6 -p1
+%patch7 -p1
+%patch8 -p1
+%patch9 -p1
+%patch10 -p1
+%patch11 -p1
+%patch12 -p1
+%patch13 -p1
+%patch14 -p1
 mkdir build
 
 %build
@@ -222,6 +238,19 @@ rm -rf $RPM_BUILD_ROOT
 %{_bindir}/oscap-run-sce-script
 
 %changelog
+* Fri Mar 27 2020 Jan Černý <jcerny@redhat.com> - 1.3.2-9
+- Generate HTML guides from tailored profiles (RHBZ#1743835)
+
+* Wed Mar 18 2020 Jan Černý <jcerny@redhat.com> - 1.3.2-8
+- Fix tests for rpmverifyfileprobe (RHBZ#1814726)
+
+* Thu Mar 12 2020 Jan Černý <jcerny@redhat.com> - 1.3.2-7
+- Fix segmentation fault in systemdunitdependency_probe (RHBZ#1793050)
+- Fix crash in textfilecontent probe (RHBZ#1686467)
+- Do not drop empty lines from Ansible remediations (RHBZ#1795563)
+- Fix oscap-ssh --sudo (RHBZ#1803116)
+- Remove useless warnings (RHBZ#1764139)
+
 * Thu Jan 23 2020 Jan Černý <jcerny@redhat.com> - 1.3.2-6
 - Fix FindACL.cmake
 
