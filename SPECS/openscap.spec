@@ -1,28 +1,51 @@
 Name:           openscap
-Version:        1.3.1
-Release:        1%{?dist}
+Version:        1.3.2
+Release:        6%{?dist}
 Summary:        Set of open source libraries enabling integration of the SCAP line of standards
 Group:          System Environment/Libraries
 License:        LGPLv2+
 URL:            http://www.open-scap.org/
 Source0:        https://github.com/OpenSCAP/%{name}/releases/download/%{version}/%{name}-%{version}.tar.gz
+# PATCHES FOR 1.3.2
+Patch1:         01-add-test-fix-type-anaconda.patch
+Patch2:         02-do-not-use-keyword-operator-as-a-function-parameter.patch
+Patch3:         03-fix-cmake-test-for-libcap-xattr-h.patch
+Patch4:         04-oscap-podman-detect-ambiguous-targets.patch
+Patch5:         openscap-1.3.2-covscan_ux_fix.patch
+Patch6:         openscap-1.3.3-fix-cmake-findacl.patch
+# END PATCHES FOR 1.3.2
 BuildRequires:  cmake >= 2.6
 BuildRequires:  swig libxml2-devel libxslt-devel perl-generators perl-XML-Parser
 BuildRequires:  rpm-devel
 BuildRequires:  libgcrypt-devel
 BuildRequires:  pcre-devel
 BuildRequires:  libacl-devel
-BuildRequires:  libselinux-devel libcap-devel
+BuildRequires:  libselinux-devel
+BuildRequires:  libcap-devel
 BuildRequires:  libblkid-devel
 BuildRequires:  bzip2-devel
 BuildRequires:  asciidoc
 BuildRequires:  openldap-devel
 BuildRequires:  GConf2-devel
+BuildRequires:  glib2-devel
 BuildRequires:  dbus-devel
 %if %{?_with_check:1}%{!?_with_check:0}
 BuildRequires:  perl-XML-XPath
 BuildRequires:  bzip2
 %endif
+Requires:       bash
+Requires:       bzip2-libs
+Requires:       dbus
+Requires:       GConf2
+Requires:       glib2
+Requires:       libacl
+Requires:       libblkid
+Requires:       libcap
+Requires:       libselinux
+Requires:       openldap
+Requires:       popt
+# RHEL8 has procps-ng, which provides procps
+Requires:       procps
 Requires(post):   /sbin/ldconfig
 Requires(postun): /sbin/ldconfig
 Obsoletes:      python2-openscap
@@ -78,6 +101,7 @@ Group:          Applications/System
 Requires:       %{name}%{?_isa} = %{version}-%{release}
 Requires:       rpmdevtools rpm-build
 Requires:       %{name}-scanner%{?_isa} = %{version}-%{release}
+Requires:       bash
 
 %description    utils
 The %{name}-utils package contains command-line tools build on top
@@ -107,6 +131,12 @@ for developing applications that use %{name}-engine-sce.
 
 %prep
 %setup -q
+%patch1 -p1
+%patch2 -p1
+%patch3 -p1
+%patch4 -p1
+%patch5 -p1
+%patch6 -p1
 mkdir build
 
 %build
@@ -114,9 +144,9 @@ cd build
 %cmake -DENABLE_PERL=OFF \
         -DENABLE_DOCS=ON \
         -DENABLE_OSCAP_UTIL_DOCKER=OFF \
-        -DENABLE_OSCAP_UTIL_CHROOT=OFF \
-        -DENABLE_OSCAP_UTIL_PODMAN=OFF \
-        -DENABLE_OSCAP_UTIL_VM=OFF \
+        -DENABLE_OSCAP_UTIL_CHROOT=ON \
+        -DENABLE_OSCAP_UTIL_PODMAN=ON \
+        -DENABLE_OSCAP_UTIL_VM=ON \
         ..
 make %{?_smp_mflags}
 make docs
@@ -172,27 +202,67 @@ rm -rf $RPM_BUILD_ROOT
 %files scanner
 %{_mandir}/man8/oscap.8.gz
 %{_bindir}/oscap
-# RHEL-8.1.0 will not support oscap-chroot. Future releases may include this. Note: remove double % when enabling command.
-#%%{_mandir}/man8/oscap-chroot.8.gz
-#%%{_bindir}/oscap-chroot
+%{_mandir}/man8/oscap-chroot.8.gz
+%{_bindir}/oscap-chroot
 %{_sysconfdir}/bash_completion.d
 
 %files utils
 %doc docs/oscap-scan.cron
 %{_mandir}/man8/oscap-ssh.8.gz
 %{_bindir}/oscap-ssh
-# RHEL-8.1.0 will not support oscap-vm and oscap-podman. Future releases may include this. Note: remove double % when enabling command.
-#%%{_mandir}/man8/oscap-podman.8.gz
-#%%{_bindir}/oscap/oscap-podman
-#%%{_mandir}/man8/oscap-vm.8.gz
-#%%{_bindir}/oscap/oscap-vm
+%{_mandir}/man8/oscap-podman.8.gz
+%{_bindir}/oscap-podman
+%{_mandir}/man8/oscap-vm.8.gz
+%{_bindir}/oscap-vm
 %{_mandir}/man8/scap-as-rpm.8.gz
 %{_bindir}/scap-as-rpm
 
 %files engine-sce
 %{_libdir}/libopenscap_sce.so.*
+%{_bindir}/oscap-run-sce-script
 
 %changelog
+* Thu Jan 23 2020 Jan Černý <jcerny@redhat.com> - 1.3.2-6
+- Fix FindACL.cmake
+
+* Tue Jan 21 2020 Matěj Týč <matyc@redhat.com> - 1.3.2-5
+- Added more exhaustive package dependencies.
+- Added the covscan/UX patch.
+
+* Mon Jan 20 2020 Evgeny Kolesnikov <ekolesni@redhat.com> - 1.3.2-4
+- Added patch: utils/oscap-podman: Detect ambiguous scan target
+
+* Mon Jan 20 2020 Evgeny Kolesnikov <ekolesni@redhat.com> - 1.3.2-3
+- Refined requirements
+
+* Sun Jan 19 2020 Evgeny Kolesnikov <ekolesni@redhat.com> - 1.3.2-2
+- Added patch: Fix case where CMake couldn't find libacl or xattr.h
+
+* Wed Jan 15 2020 Evgeny Kolesnikov <ekolesni@redhat.com> - 1.3.2-1
+- Upgrade to the latest upstream release (rhbz#1778296)
+- Offline mode support for environmentvariable58 probe (rhbz#1493614)
+- The oscap-docker wrapper is available without Atomic
+- Improved support of multi-check rules (report, remediations, console output) (rhbz#1771438)
+- Improved HTML report look and feel, including printed version (rhbz#1640839)
+- Less clutter in verbose mode output; some warnings and errors demoted to verbose mode levels
+- Probe rpmverifyfile uses and returns canonical paths (rhbz#1776308)
+- Improved a11y of HTML reports and guides (rhbz#1767382)
+- Fixes and improvements for SWIG Python bindings (rhbz#1753603)
+- #1403 fixed: Scanner would not apply remediation for multicheck rules (verbosity)
+- Fixed URL link mechanism for Red Hat Errata
+- New STIG Viewer URI: public.cyber.mil
+- Probe selinuxsecuritycontext would not check if SELinux is enabled
+- Scanner would provide information about unsupported OVAL objects
+- Added more tests for offline mode (probes, remediation) (rhbz#1618489)
+- #528 fixed: Eval SCE script when /tmp is in mode noexec
+- #1173, RHBZ#1603347 fixed: Double chdir/chroot in probe rpmverifypackage (rhbz#1636431) 
+
+* Wed Dec 18 2019 Vojtech Polasek <vpolasek@redhat.com> - 1.3.1-3
+- put back openscap-chroot, openscap-podman and openscap-vm files
+
+* Fri Nov 01 2019 Vojtech Polasek <vpolasek@redhat.com> - 1.3.1-2
+- Fixed XSLT template making rule details in reports accessible for screenreader users (#1767382)
+
 * Fri Jun 14 2019 Evgeny Kolesnikov <ekolesni@redhat.com> - 1.3.1-1
 - Bumped the package release number
 
