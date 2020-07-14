@@ -1,12 +1,14 @@
 Name:           openscap
 Version:        1.3.3
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Set of open source libraries enabling integration of the SCAP line of standards
 Group:          System Environment/Libraries
 License:        LGPLv2+
 URL:            http://www.open-scap.org/
 Source0:        https://github.com/OpenSCAP/%{name}/releases/download/%{version}/%{name}-%{version}.tar.gz
 Patch1:         openscap-1.3.4-fix-environmentvariable58-regression.patch
+Patch2:         openscap-1.3.4-fix-no-more-recursion.patch
+
 BuildRequires:  cmake >= 2.6
 BuildRequires:  swig libxml2-devel libxslt-devel perl-generators perl-XML-Parser
 BuildRequires:  rpm-devel
@@ -127,6 +129,7 @@ for developing applications that use %{name}-engine-sce.
 %prep
 %setup -q
 %patch1 -p1
+%patch2 -p1
 mkdir build
 
 %build
@@ -214,6 +217,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_bindir}/oscap-run-sce-script
 
 %changelog
+* Thu Jun 25 2020 Matěj Týč <matyc@redhat.com> - 1.3.3-2
+- Prevent unwanted recursion that could crash the scanner (RHBZ#1686370)
+
 * Mon May 04 2020 Evgeny Kolesnikov <ekolesni@redhat.com> - 1.3.3-1
 - Upgrade to the latest upstream release (rhbz#1829761)
 - Added a Python script that can be used for CLI tailoring (autotailor)
@@ -722,4 +728,3 @@ rm -rf $RPM_BUILD_ROOT
 
 * Thu Jan 15 2009 Tomas Heinrich <theinric@redhat.com> 0.1.1-1
 - Initial rpm
-
