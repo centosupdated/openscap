@@ -1,6 +1,6 @@
 Name:           openscap
 Version:        1.3.3
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Set of open source libraries enabling integration of the SCAP line of standards
 Group:          System Environment/Libraries
 License:        LGPLv2+
@@ -11,6 +11,7 @@ Patch2:         openscap-1.3.4-fix-no-more-recursion.patch
 Patch3:	        openscap-1.3.4-add_compression_support-PR_1557.patch
 Patch4:	        openscap-1.3.4-add_compression_test-PR_1564.patch
 Patch5:	        openscap-1.3.4-add_compression_tracing-PR_1561.patch
+Patch6:         openscap-1.3.4-rpmverifyfile_leak-PR_1565.patch
 
 BuildRequires:  cmake >= 2.6
 BuildRequires:  swig libxml2-devel libxslt-devel perl-generators perl-XML-Parser
@@ -136,6 +137,7 @@ for developing applications that use %{name}-engine-sce.
 %patch3 -p1
 %patch4 -p1
 %patch5 -p1
+%patch6 -p1
 mkdir build
 
 %build
@@ -223,6 +225,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_bindir}/oscap-run-sce-script
 
 %changelog
+* Mon Aug 03 2020 Jan Černý <jcerny@redhat.com> - 1.3.3-4
+- Fix memory leaks in rpmverifyfile probe (RHBZ#1861301)
+
 * Tue Jul 21 2020 Matěj Týč <matyc@redhat.com> - 1.3.3-3
 - Added support for fetching remote content with compression (RHBZ#1855708)
 
