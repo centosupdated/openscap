@@ -1,6 +1,6 @@
 Name:           openscap
 Version:        1.3.3
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        Set of open source libraries enabling integration of the SCAP line of standards
 Group:          System Environment/Libraries
 License:        LGPLv2+
@@ -12,6 +12,7 @@ Patch3:	        openscap-1.3.4-add_compression_support-PR_1557.patch
 Patch4:	        openscap-1.3.4-add_compression_test-PR_1564.patch
 Patch5:	        openscap-1.3.4-add_compression_tracing-PR_1561.patch
 Patch6:         openscap-1.3.4-rpmverifyfile_leak-PR_1565.patch
+Patch7:         openscap-1.3.4-detect_remote_file_systems-PR_1573.patch
 
 BuildRequires:  cmake >= 2.6
 BuildRequires:  swig libxml2-devel libxslt-devel perl-generators perl-XML-Parser
@@ -138,6 +139,7 @@ for developing applications that use %{name}-engine-sce.
 %patch4 -p1
 %patch5 -p1
 %patch6 -p1
+%patch7 -p1
 mkdir build
 
 %build
@@ -225,6 +227,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_bindir}/oscap-run-sce-script
 
 %changelog
+* Wed Aug 19 2020 Jan Černý <jcerny@redhat.com> - 1.3.3-5
+- Detect remote file systems correctly (RHBZ#1870087)
+
 * Mon Aug 03 2020 Jan Černý <jcerny@redhat.com> - 1.3.3-4
 - Fix memory leaks in rpmverifyfile probe (RHBZ#1861301)
 
