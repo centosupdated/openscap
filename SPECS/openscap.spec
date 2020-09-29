@@ -6,7 +6,7 @@ restorecon -R /usr/bin/oscap /usr/libexec/openscap; \
 
 Name:           openscap
 Version:        1.2.17
-Release:        9%{?dist}
+Release:        11%{?dist}
 Summary:        Set of open source libraries enabling integration of the SCAP line of standards
 Group:          System Environment/Libraries
 License:        LGPLv2+
@@ -32,6 +32,11 @@ Patch17:        openscap-1.2.18-all_profile-ssh.patch
 Patch18:        openscap-1.3.2-canonical_path_in_rpmverifyfile_probe.patch
 Patch19:        openscap-1.2.18-rhel8-cpe.patch
 Patch20:        openscap-1.2.18-stig_viewer_uri.patch
+Patch21:        openscap-1.3.3-systemdunitdependency-probe-segfault.patch
+Patch22:        openscap-1.2.18-oscap-ssh-sudo.patch
+Patch23:        openscap-1.2.18-selinuxsecuritycontext-verbose.patch
+Patch24:        openscap-1.2.18-cvrf-segfault.patch
+Patch25:        openscap-1.3.2-red-hat-errata-url-pr1388.patch
 BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 BuildRequires:  swig libxml2-devel libxslt-devel perl-XML-Parser
 BuildRequires:  rpm-devel
@@ -167,6 +172,11 @@ Tool for scanning Atomic containers.
 %patch18 -p1
 %patch19 -p1
 %patch20 -p1
+%patch21 -p1
+%patch22 -p1
+%patch23 -p1
+%patch24 -p1
+%patch25 -p1
 
 %build
 %ifarch sparc64
@@ -225,7 +235,7 @@ rm -rf $RPM_BUILD_ROOT
 
 %files
 %defattr(-,root,root,-)
-%doc AUTHORS COPYING ChangeLog NEWS README.md
+%doc AUTHORS COPYING ChangeLog NEWS README.md docs/manual/manual.html
 %{_libdir}/libopenscap.so.*
 %{_libexecdir}/openscap/probe_dnscache
 %{_libexecdir}/openscap/probe_environmentvariable
@@ -322,6 +332,16 @@ rm -rf $RPM_BUILD_ROOT
 
 
 %changelog
+* Tue Apr 28 2020 Jan Černý <jcerny@redhat.com> - 1.2.17-11
+- Fix URL for Red Hat Errata (RHBZ#1828779)
+
+* Thu Mar 19 2020 Jan Černý <jcerny@redhat.com> - 1.2.17-10
+- Fix segfault in systemdunitdependency probe (RHBZ#1478285)
+- Build and ship HTML manual (RHBZ#1465661)
+- Fix oscap-ssh with --sudo (RHBZ#1803114)
+- Change category of verbose message (RHBZ#1640522)
+- Fix segfault in CVRF module (RHBZ#1642283)
+
 * Tue Jan 7 2020 Jan Černý <jcerny@redhat.com> - 1.2.17-9
 - Add new DISA STIG Viewer URI (RHBZ#1783200)
 
