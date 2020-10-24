@@ -1,19 +1,13 @@
 Name:           openscap
-Version:        1.3.3
-Release:        5%{?dist}
+Version:        1.3.4
+Release:        1%{?dist}
 Summary:        Set of open source libraries enabling integration of the SCAP line of standards
 Group:          System Environment/Libraries
 License:        LGPLv2+
 URL:            http://www.open-scap.org/
 Source0:        https://github.com/OpenSCAP/%{name}/releases/download/%{version}/%{name}-%{version}.tar.gz
-Patch1:         openscap-1.3.4-fix-environmentvariable58-regression.patch
-Patch2:         openscap-1.3.4-fix-no-more-recursion.patch
-Patch3:	        openscap-1.3.4-add_compression_support-PR_1557.patch
-Patch4:	        openscap-1.3.4-add_compression_test-PR_1564.patch
-Patch5:	        openscap-1.3.4-add_compression_tracing-PR_1561.patch
-Patch6:         openscap-1.3.4-rpmverifyfile_leak-PR_1565.patch
-Patch7:         openscap-1.3.4-detect_remote_file_systems-PR_1573.patch
-
+Patch1:         openscap-1.3.5-plug-memory-leak.patch
+Patch2:         openscap-1.3.5-yamlfilecontent-fix-field-names.patch
 BuildRequires:  cmake >= 2.6
 BuildRequires:  swig libxml2-devel libxslt-devel perl-generators perl-XML-Parser
 BuildRequires:  rpm-devel
@@ -135,11 +129,6 @@ for developing applications that use %{name}-engine-sce.
 %setup -q
 %patch1 -p1
 %patch2 -p1
-%patch3 -p1
-%patch4 -p1
-%patch5 -p1
-%patch6 -p1
-%patch7 -p1
 mkdir build
 
 %build
@@ -227,6 +216,13 @@ rm -rf $RPM_BUILD_ROOT
 %{_bindir}/oscap-run-sce-script
 
 %changelog
+* Wed Oct 14 2020 Evgenii Kolesnikov <ekolesni@redhat.com> - 1.3.4-1
+- Upgrade to the latest upstream release (RHBZ#1887794)
+- Treat GPFS as a remote file system (RHBZ#1840578, RHBZ#1840579)
+- Fixed the most problematic memory issues that were causing OOM situations
+  for systems with large amount of files (RHBZ#1824152)
+- Proper handling of OVALs with circular dependencies between definitions (RHBZ#1812476)
+
 * Wed Aug 19 2020 Jan Černý <jcerny@redhat.com> - 1.3.3-5
 - Detect remote file systems correctly (RHBZ#1870087)
 
