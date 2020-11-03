@@ -1,19 +1,19 @@
 Name:           openscap
-Version:        1.3.2
-Release:        6%{?dist}
+Version:        1.3.3
+Release:        5%{?dist}
 Summary:        Set of open source libraries enabling integration of the SCAP line of standards
 Group:          System Environment/Libraries
 License:        LGPLv2+
 URL:            http://www.open-scap.org/
 Source0:        https://github.com/OpenSCAP/%{name}/releases/download/%{version}/%{name}-%{version}.tar.gz
-# PATCHES FOR 1.3.2
-Patch1:         01-add-test-fix-type-anaconda.patch
-Patch2:         02-do-not-use-keyword-operator-as-a-function-parameter.patch
-Patch3:         03-fix-cmake-test-for-libcap-xattr-h.patch
-Patch4:         04-oscap-podman-detect-ambiguous-targets.patch
-Patch5:         openscap-1.3.2-covscan_ux_fix.patch
-Patch6:         openscap-1.3.3-fix-cmake-findacl.patch
-# END PATCHES FOR 1.3.2
+Patch1:         openscap-1.3.4-fix-environmentvariable58-regression.patch
+Patch2:         openscap-1.3.4-fix-no-more-recursion.patch
+Patch3:	        openscap-1.3.4-add_compression_support-PR_1557.patch
+Patch4:	        openscap-1.3.4-add_compression_test-PR_1564.patch
+Patch5:	        openscap-1.3.4-add_compression_tracing-PR_1561.patch
+Patch6:         openscap-1.3.4-rpmverifyfile_leak-PR_1565.patch
+Patch7:         openscap-1.3.4-detect_remote_file_systems-PR_1573.patch
+
 BuildRequires:  cmake >= 2.6
 BuildRequires:  swig libxml2-devel libxslt-devel perl-generators perl-XML-Parser
 BuildRequires:  rpm-devel
@@ -29,6 +29,7 @@ BuildRequires:  openldap-devel
 BuildRequires:  GConf2-devel
 BuildRequires:  glib2-devel
 BuildRequires:  dbus-devel
+BuildRequires:  libyaml-devel
 %if %{?_with_check:1}%{!?_with_check:0}
 BuildRequires:  perl-XML-XPath
 BuildRequires:  bzip2
@@ -36,6 +37,7 @@ BuildRequires:  bzip2
 Requires:       bash
 Requires:       bzip2-libs
 Requires:       dbus
+Requires:       libyaml
 Requires:       GConf2
 Requires:       glib2
 Requires:       libacl
@@ -137,6 +139,7 @@ for developing applications that use %{name}-engine-sce.
 %patch4 -p1
 %patch5 -p1
 %patch6 -p1
+%patch7 -p1
 mkdir build
 
 %build
@@ -216,12 +219,54 @@ rm -rf $RPM_BUILD_ROOT
 %{_bindir}/oscap-vm
 %{_mandir}/man8/scap-as-rpm.8.gz
 %{_bindir}/scap-as-rpm
+%{_mandir}/man8/autotailor.8.gz
+%{_bindir}/autotailor
 
 %files engine-sce
 %{_libdir}/libopenscap_sce.so.*
 %{_bindir}/oscap-run-sce-script
 
 %changelog
+* Wed Aug 19 2020 Jan Černý <jcerny@redhat.com> - 1.3.3-5
+- Detect remote file systems correctly (RHBZ#1870087)
+
+* Mon Aug 03 2020 Jan Černý <jcerny@redhat.com> - 1.3.3-4
+- Fix memory leaks in rpmverifyfile probe (RHBZ#1861301)
+
+* Tue Jul 21 2020 Matěj Týč <matyc@redhat.com> - 1.3.3-3
+- Added support for fetching remote content with compression (RHBZ#1855708)
+
+* Thu Jun 25 2020 Matěj Týč <matyc@redhat.com> - 1.3.3-2
+- Prevent unwanted recursion that could crash the scanner (RHBZ#1686370)
+
+* Mon May 04 2020 Evgeny Kolesnikov <ekolesni@redhat.com> - 1.3.3-1
+- Upgrade to the latest upstream release (rhbz#1829761)
+- Added a Python script that can be used for CLI tailoring (autotailor)
+- Added timezone to XCCDF TestResult start/end time
+- Added yamlfilecontent independent probe (proposal/draft implementation)
+- Added ability to generate `machineconfig` fix
+- Introduced `urn:xccdf:fix:script:kubernetes` fix type in XCCDF
+- Fixed filepath pattern matching in offline mode in textfilecontent58 probe
+- Fixed #170: The rpmverifyfile probe can't verify files from '/bin' directory
+- Fixed #1512: Severity refinement lost in generated guide
+- Fixed #1453: Pointer lost in Swig API
+- The data system_info probe return for offline and online modes is consistent and actual
+- Evaluation Characteristics of the XCCDF report are now consistent with OVAL entities
+  from system_info probe
+
+* Fri Mar 27 2020 Jan Černý <jcerny@redhat.com> - 1.3.2-9
+- Generate HTML guides from tailored profiles (RHBZ#1743835)
+
+* Wed Mar 18 2020 Jan Černý <jcerny@redhat.com> - 1.3.2-8
+- Fix tests for rpmverifyfileprobe (RHBZ#1814726)
+
+* Thu Mar 12 2020 Jan Černý <jcerny@redhat.com> - 1.3.2-7
+- Fix segmentation fault in systemdunitdependency_probe (RHBZ#1793050)
+- Fix crash in textfilecontent probe (RHBZ#1686467)
+- Do not drop empty lines from Ansible remediations (RHBZ#1795563)
+- Fix oscap-ssh --sudo (RHBZ#1803116)
+- Remove useless warnings (RHBZ#1764139)
+
 * Thu Jan 23 2020 Jan Černý <jcerny@redhat.com> - 1.3.2-6
 - Fix FindACL.cmake
 
@@ -702,4 +747,3 @@ rm -rf $RPM_BUILD_ROOT
 
 * Thu Jan 15 2009 Tomas Heinrich <theinric@redhat.com> 0.1.1-1
 - Initial rpm
-
