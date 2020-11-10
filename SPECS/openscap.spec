@@ -6,7 +6,7 @@ restorecon -R /usr/bin/oscap /usr/libexec/openscap; \
 
 Name:           openscap
 Version:        1.2.17
-Release:        11%{?dist}
+Release:        13%{?dist}
 Summary:        Set of open source libraries enabling integration of the SCAP line of standards
 Group:          System Environment/Libraries
 License:        LGPLv2+
@@ -37,6 +37,8 @@ Patch22:        openscap-1.2.18-oscap-ssh-sudo.patch
 Patch23:        openscap-1.2.18-selinuxsecuritycontext-verbose.patch
 Patch24:        openscap-1.2.18-cvrf-segfault.patch
 Patch25:        openscap-1.3.2-red-hat-errata-url-pr1388.patch
+Patch26:        openscap-1.3.4-rpmverifyfile_leak-PR_1565.patch
+Patch27:        openscap-1.2.18-gzip-compression-PR1576.patch
 BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 BuildRequires:  swig libxml2-devel libxslt-devel perl-XML-Parser
 BuildRequires:  rpm-devel
@@ -177,6 +179,8 @@ Tool for scanning Atomic containers.
 %patch23 -p1
 %patch24 -p1
 %patch25 -p1
+%patch26 -p1
+%patch27 -p1
 
 %build
 %ifarch sparc64
@@ -332,6 +336,12 @@ rm -rf $RPM_BUILD_ROOT
 
 
 %changelog
+* Mon Sep 21 2020 Jan Černý <jcerny@redhat.com> - 1.2.17-13
+- Enable gzip compression when downloading remote content (RHBZ#1870147)
+
+* Fri Aug 07 2020 Jan Černý <jcerny@redhat.com> - 1.2.17-12
+- Fix memory leaks in rpmverifyfile probe (RHBZ#1861300)
+
 * Tue Apr 28 2020 Jan Černý <jcerny@redhat.com> - 1.2.17-11
 - Fix URL for Red Hat Errata (RHBZ#1828779)
 
