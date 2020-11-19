@@ -1,13 +1,17 @@
 Name:           openscap
 Version:        1.3.4
-Release:        1%{?dist}
+Release:        4%{?dist}
 Summary:        Set of open source libraries enabling integration of the SCAP line of standards
 Group:          System Environment/Libraries
 License:        LGPLv2+
 URL:            http://www.open-scap.org/
 Source0:        https://github.com/OpenSCAP/%{name}/releases/download/%{version}/%{name}-%{version}.tar.gz
-Patch1:         openscap-1.3.5-plug-memory-leak.patch
-Patch2:         openscap-1.3.5-yamlfilecontent-fix-field-names.patch
+Patch1:         openscap-1.3.5-plug-memory-leak-PR_1616.patch
+Patch2:         openscap-1.3.5-coverity1-PR_1617.patch
+Patch3:         openscap-1.3.5-coverity2-PR_1620.patch
+Patch4:         openscap-1.3.5-yamlfilecontent-fix-field-names-PR_1619.patch
+Patch5:         openscap-1.3.5-memory-PR_1627.patch
+Patch6:         openscap-1.3.5-use-MALLOC_CHECK-in-tests-PR_1635.patch
 BuildRequires:  cmake >= 2.6
 BuildRequires:  swig libxml2-devel libxslt-devel perl-generators perl-XML-Parser
 BuildRequires:  rpm-devel
@@ -126,9 +130,7 @@ The %{name}-engine-sce-devel package contains libraries and header files
 for developing applications that use %{name}-engine-sce.
 
 %prep
-%setup -q
-%patch1 -p1
-%patch2 -p1
+%autosetup -p1
 mkdir build
 
 %build
@@ -216,6 +218,15 @@ rm -rf $RPM_BUILD_ROOT
 %{_bindir}/oscap-run-sce-script
 
 %changelog
+* Fri Nov 13 2020 Evgenii Kolesnikov <ekolesni@redhat.com> - 1.3.4-4
+- Use MALLOC_CHECK_=3 while executing Test Suite (RHBZ#1891770)
+
+* Tue Nov 10 2020 Jan Černý <jcerny@redhat.com> - 1.3.4-3
+- Fix memory allocation (RHBZ#1891770)
+
+* Mon Oct 26 2020 Evgenii Kolesnikov <ekolesni@redhat.com> - 1.3.4-2
+- Fix problems uncovered by the Coverity Scan (RHBZ#1887794)
+
 * Wed Oct 14 2020 Evgenii Kolesnikov <ekolesni@redhat.com> - 1.3.4-1
 - Upgrade to the latest upstream release (RHBZ#1887794)
 - Treat GPFS as a remote file system (RHBZ#1840578, RHBZ#1840579)
