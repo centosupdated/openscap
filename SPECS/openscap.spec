@@ -1,6 +1,6 @@
 Name:           openscap
 Version:        1.3.4
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        Set of open source libraries enabling integration of the SCAP line of standards
 Group:          System Environment/Libraries
 License:        LGPLv2+
@@ -12,6 +12,7 @@ Patch3:         openscap-1.3.5-coverity2-PR_1620.patch
 Patch4:         openscap-1.3.5-yamlfilecontent-fix-field-names-PR_1619.patch
 Patch5:         openscap-1.3.5-memory-PR_1627.patch
 Patch6:         openscap-1.3.5-use-MALLOC_CHECK-in-tests-PR_1635.patch
+Patch7:         openscap-1.3.5-test-non-local-gpfs-PR_1653.patch
 BuildRequires:  cmake >= 2.6
 BuildRequires:  swig libxml2-devel libxslt-devel perl-generators perl-XML-Parser
 BuildRequires:  rpm-devel
@@ -218,6 +219,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_bindir}/oscap-run-sce-script
 
 %changelog
+* Wed Nov 25 2020 Evgenii Kolesnikov <ekolesni@redhat.com> - 1.3.4-5
+- Add check for non-local GPFS file system into Test Suite (RHBZ#1840578)
+
 * Fri Nov 13 2020 Evgenii Kolesnikov <ekolesni@redhat.com> - 1.3.4-4
 - Use MALLOC_CHECK_=3 while executing Test Suite (RHBZ#1891770)
 
