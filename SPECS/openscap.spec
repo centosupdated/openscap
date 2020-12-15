@@ -1,6 +1,6 @@
 Name:           openscap
 Version:        1.3.3
-Release:        5%{?dist}
+Release:        6%{?dist}
 Summary:        Set of open source libraries enabling integration of the SCAP line of standards
 Group:          System Environment/Libraries
 License:        LGPLv2+
@@ -8,11 +8,17 @@ URL:            http://www.open-scap.org/
 Source0:        https://github.com/OpenSCAP/%{name}/releases/download/%{version}/%{name}-%{version}.tar.gz
 Patch1:         openscap-1.3.4-fix-environmentvariable58-regression.patch
 Patch2:         openscap-1.3.4-fix-no-more-recursion.patch
-Patch3:	        openscap-1.3.4-add_compression_support-PR_1557.patch
-Patch4:	        openscap-1.3.4-add_compression_test-PR_1564.patch
-Patch5:	        openscap-1.3.4-add_compression_tracing-PR_1561.patch
+Patch3:         openscap-1.3.4-add_compression_support-PR_1557.patch
+Patch4:         openscap-1.3.4-add_compression_test-PR_1564.patch
+Patch5:         openscap-1.3.4-add_compression_tracing-PR_1561.patch
 Patch6:         openscap-1.3.4-rpmverifyfile_leak-PR_1565.patch
 Patch7:         openscap-1.3.4-detect_remote_file_systems-PR_1573.patch
+Patch8:         openscap-1.3.4-export-profile-platform-PR_1609.patch
+Patch9:         openscap-1.3.4-bump-yamlfilter-fix-warnings-PR_1530.patch
+Patch10:        openscap-1.3.4-bump-yamlfilter-upgrade-probe-schemas-PR_1552.patch
+Patch11:        openscap-1.3.4-bump-yamlfilter-upgrade-probe-schemas-submodule-PR_1552.patch
+Patch12:        openscap-1.3.5-bump-yamlfilter-covscan-fix-PR_1620.patch
+Patch13:        openscap-1.3.5-bump-yamlfilter-fix-field-names-PR_1619.patch
 
 BuildRequires:  cmake >= 2.6
 BuildRequires:  swig libxml2-devel libxslt-devel perl-generators perl-XML-Parser
@@ -140,6 +146,12 @@ for developing applications that use %{name}-engine-sce.
 %patch5 -p1
 %patch6 -p1
 %patch7 -p1
+%patch8 -p1
+%patch9 -p1
+%patch10 -p1
+%patch11 -p1 -d yaml-filter
+%patch12 -p1
+%patch13 -p1
 mkdir build
 
 %build
@@ -227,6 +239,10 @@ rm -rf $RPM_BUILD_ROOT
 %{_bindir}/oscap-run-sce-script
 
 %changelog
+* Thu Oct 29 2020 Evgeny Kolesnikov <ekolesni@redhat.com> - 1.3.3-6
+- Enable profile composition with a specific platform (RHBZ#1896676)
+- Enable YAML probe to work with sets of values (RHBZ#1895715)
+
 * Wed Aug 19 2020 Jan Černý <jcerny@redhat.com> - 1.3.3-5
 - Detect remote file systems correctly (RHBZ#1870087)
 
