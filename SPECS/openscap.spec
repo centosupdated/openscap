@@ -1,25 +1,18 @@
 Name:           openscap
-Version:        1.3.3
-Release:        6%{?dist}
+Version:        1.3.4
+Release:        5%{?dist}
 Summary:        Set of open source libraries enabling integration of the SCAP line of standards
 Group:          System Environment/Libraries
 License:        LGPLv2+
 URL:            http://www.open-scap.org/
 Source0:        https://github.com/OpenSCAP/%{name}/releases/download/%{version}/%{name}-%{version}.tar.gz
-Patch1:         openscap-1.3.4-fix-environmentvariable58-regression.patch
-Patch2:         openscap-1.3.4-fix-no-more-recursion.patch
-Patch3:         openscap-1.3.4-add_compression_support-PR_1557.patch
-Patch4:         openscap-1.3.4-add_compression_test-PR_1564.patch
-Patch5:         openscap-1.3.4-add_compression_tracing-PR_1561.patch
-Patch6:         openscap-1.3.4-rpmverifyfile_leak-PR_1565.patch
-Patch7:         openscap-1.3.4-detect_remote_file_systems-PR_1573.patch
-Patch8:         openscap-1.3.4-export-profile-platform-PR_1609.patch
-Patch9:         openscap-1.3.4-bump-yamlfilter-fix-warnings-PR_1530.patch
-Patch10:        openscap-1.3.4-bump-yamlfilter-upgrade-probe-schemas-PR_1552.patch
-Patch11:        openscap-1.3.4-bump-yamlfilter-upgrade-probe-schemas-submodule-PR_1552.patch
-Patch12:        openscap-1.3.5-bump-yamlfilter-covscan-fix-PR_1620.patch
-Patch13:        openscap-1.3.5-bump-yamlfilter-fix-field-names-PR_1619.patch
-
+Patch1:         openscap-1.3.5-plug-memory-leak-PR_1616.patch
+Patch2:         openscap-1.3.5-coverity1-PR_1617.patch
+Patch3:         openscap-1.3.5-coverity2-PR_1620.patch
+Patch4:         openscap-1.3.5-yamlfilecontent-fix-field-names-PR_1619.patch
+Patch5:         openscap-1.3.5-memory-PR_1627.patch
+Patch6:         openscap-1.3.5-use-MALLOC_CHECK-in-tests-PR_1635.patch
+Patch7:         openscap-1.3.5-test-non-local-gpfs-PR_1653.patch
 BuildRequires:  cmake >= 2.6
 BuildRequires:  swig libxml2-devel libxslt-devel perl-generators perl-XML-Parser
 BuildRequires:  rpm-devel
@@ -138,20 +131,7 @@ The %{name}-engine-sce-devel package contains libraries and header files
 for developing applications that use %{name}-engine-sce.
 
 %prep
-%setup -q
-%patch1 -p1
-%patch2 -p1
-%patch3 -p1
-%patch4 -p1
-%patch5 -p1
-%patch6 -p1
-%patch7 -p1
-%patch8 -p1
-%patch9 -p1
-%patch10 -p1
-%patch11 -p1 -d yaml-filter
-%patch12 -p1
-%patch13 -p1
+%autosetup -p1
 mkdir build
 
 %build
@@ -239,9 +219,24 @@ rm -rf $RPM_BUILD_ROOT
 %{_bindir}/oscap-run-sce-script
 
 %changelog
-* Thu Oct 29 2020 Evgeny Kolesnikov <ekolesni@redhat.com> - 1.3.3-6
-- Enable profile composition with a specific platform (RHBZ#1896676)
-- Enable YAML probe to work with sets of values (RHBZ#1895715)
+* Wed Nov 25 2020 Evgenii Kolesnikov <ekolesni@redhat.com> - 1.3.4-5
+- Add check for non-local GPFS file system into Test Suite (RHBZ#1840578)
+
+* Fri Nov 13 2020 Evgenii Kolesnikov <ekolesni@redhat.com> - 1.3.4-4
+- Use MALLOC_CHECK_=3 while executing Test Suite (RHBZ#1891770)
+
+* Tue Nov 10 2020 Jan Černý <jcerny@redhat.com> - 1.3.4-3
+- Fix memory allocation (RHBZ#1891770)
+
+* Mon Oct 26 2020 Evgenii Kolesnikov <ekolesni@redhat.com> - 1.3.4-2
+- Fix problems uncovered by the Coverity Scan (RHBZ#1887794)
+
+* Wed Oct 14 2020 Evgenii Kolesnikov <ekolesni@redhat.com> - 1.3.4-1
+- Upgrade to the latest upstream release (RHBZ#1887794)
+- Treat GPFS as a remote file system (RHBZ#1840578, RHBZ#1840579)
+- Fixed the most problematic memory issues that were causing OOM situations
+  for systems with large amount of files (RHBZ#1824152)
+- Proper handling of OVALs with circular dependencies between definitions (RHBZ#1812476)
 
 * Wed Aug 19 2020 Jan Černý <jcerny@redhat.com> - 1.3.3-5
 - Detect remote file systems correctly (RHBZ#1870087)
