@@ -1,11 +1,15 @@
 Name:           openscap
 Version:        1.3.5
-Release:        2%{?dist}
+Release:        4%{?dist}
 Summary:        Set of open source libraries enabling integration of the SCAP line of standards
 Group:          System Environment/Libraries
 License:        LGPLv2+
 URL:            http://www.open-scap.org/
 Source0:        https://github.com/OpenSCAP/%{name}/releases/download/%{version}/%{name}-%{version}.tar.gz
+Patch1:         openscap-1.3.6-PR-1745-waive-hugepages.patch
+Patch2:         openscap-1.3.6-PR-1748-covscan.patch
+Patch3:         openscap-1.3.6-PR-1749-blueprint-fix.patch
+Patch4:         openscap-1.3.6-PR-1753-getlogin.patch
 BuildRequires:  cmake >= 2.6
 BuildRequires:  swig libxml2-devel libxslt-devel perl-generators perl-XML-Parser
 BuildRequires:  rpm-devel
@@ -214,6 +218,14 @@ rm -rf $RPM_BUILD_ROOT
 %{_bindir}/oscap-run-sce-script
 
 %changelog
+* Tue Jun 01 2021 Jan Černý <jcerny@redhat.com> - 1.3.5-4
+- Replace getlogin by cuserid
+
+* Mon May 10 2021 Evgenii Kolesnikov <ekolesni@redhat.com> - 1.3.5-3
+- Waive known issue with hugepages in upstream testsuite (RHBZ#1912000)
+- Fix issues reported by the coverity scan
+- Introduce OSBuild 'blueprint' fix type
+
 * Tue May 04 2021 Evgenii Kolesnikov <ekolesni@redhat.com> - 1.3.5-2
 - Fix changelog (add missing 1.3.3-6 entry)
 
