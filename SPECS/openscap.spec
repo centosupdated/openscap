@@ -1,6 +1,6 @@
 Name:           openscap
 Version:        1.3.4
-Release:        5%{?dist}
+Release:        6%{?dist}
 Summary:        Set of open source libraries enabling integration of the SCAP line of standards
 Group:          System Environment/Libraries
 License:        LGPLv2+
@@ -13,6 +13,8 @@ Patch4:         openscap-1.3.5-yamlfilecontent-fix-field-names-PR_1619.patch
 Patch5:         openscap-1.3.5-memory-PR_1627.patch
 Patch6:         openscap-1.3.5-use-MALLOC_CHECK-in-tests-PR_1635.patch
 Patch7:         openscap-1.3.5-test-non-local-gpfs-PR_1653.patch
+Patch8:         openscap-1.3.6-PR-1779-initialize-crapi-once.patch
+Patch9:         openscap-1.3.6-PR-1788-test-rhbz1959570.patch
 BuildRequires:  cmake >= 2.6
 BuildRequires:  swig libxml2-devel libxslt-devel perl-generators perl-XML-Parser
 BuildRequires:  rpm-devel
@@ -219,6 +221,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_bindir}/oscap-run-sce-script
 
 %changelog
+* Mon Aug 30 2021 Jan Černý <jcerny@redhat.com> - 1.3.4-6
+- Initialize crypto API only once (rhbz#1998045)
+
 * Wed Nov 25 2020 Evgenii Kolesnikov <ekolesni@redhat.com> - 1.3.4-5
 - Add check for non-local GPFS file system into Test Suite (RHBZ#1840578)
 
