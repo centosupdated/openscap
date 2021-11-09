@@ -1,20 +1,18 @@
 Name:           openscap
-Version:        1.3.4
+Version:        1.3.5
 Release:        6%{?dist}
 Summary:        Set of open source libraries enabling integration of the SCAP line of standards
 Group:          System Environment/Libraries
 License:        LGPLv2+
 URL:            http://www.open-scap.org/
 Source0:        https://github.com/OpenSCAP/%{name}/releases/download/%{version}/%{name}-%{version}.tar.gz
-Patch1:         openscap-1.3.5-plug-memory-leak-PR_1616.patch
-Patch2:         openscap-1.3.5-coverity1-PR_1617.patch
-Patch3:         openscap-1.3.5-coverity2-PR_1620.patch
-Patch4:         openscap-1.3.5-yamlfilecontent-fix-field-names-PR_1619.patch
-Patch5:         openscap-1.3.5-memory-PR_1627.patch
-Patch6:         openscap-1.3.5-use-MALLOC_CHECK-in-tests-PR_1635.patch
-Patch7:         openscap-1.3.5-test-non-local-gpfs-PR_1653.patch
-Patch8:         openscap-1.3.6-PR-1779-initialize-crapi-once.patch
-Patch9:         openscap-1.3.6-PR-1788-test-rhbz1959570.patch
+Patch1:         openscap-1.3.6-PR-1745-waive-hugepages.patch
+Patch2:         openscap-1.3.6-PR-1748-covscan.patch
+Patch3:         openscap-1.3.6-PR-1749-blueprint-fix.patch
+Patch4:         openscap-1.3.6-PR-1753-getlogin.patch
+Patch5:         openscap-1.3.6-PR-1756-yaml-nulls.patch
+Patch6:         openscap-1.3.6-PR-1779-initialize-crapi-once.patch
+Patch7:         openscap-1.3.6-PR-1788-test-rhbz1959570.patch
 BuildRequires:  cmake >= 2.6
 BuildRequires:  swig libxml2-devel libxslt-devel perl-generators perl-XML-Parser
 BuildRequires:  rpm-devel
@@ -31,6 +29,7 @@ BuildRequires:  GConf2-devel
 BuildRequires:  glib2-devel
 BuildRequires:  dbus-devel
 BuildRequires:  libyaml-devel
+BuildRequires:  xmlsec1-devel xmlsec1-openssl-devel
 %if %{?_with_check:1}%{!?_with_check:0}
 BuildRequires:  perl-XML-XPath
 BuildRequires:  bzip2
@@ -49,6 +48,7 @@ Requires:       openldap
 Requires:       popt
 # RHEL8 has procps-ng, which provides procps
 Requires:       procps
+Requires:       xmlsec1 xmlsec1-openssl
 Requires(post):   /sbin/ldconfig
 Requires(postun): /sbin/ldconfig
 Obsoletes:      python2-openscap
@@ -221,8 +221,28 @@ rm -rf $RPM_BUILD_ROOT
 %{_bindir}/oscap-run-sce-script
 
 %changelog
-* Mon Aug 30 2021 Jan Černý <jcerny@redhat.com> - 1.3.4-6
-- Initialize crypto API only once (rhbz#1998045)
+* Wed Jul 28 2021 Jan Černý <jcerny@redhat.com> - 1.3.5-6
+- Initialize crypto API only once (rhbz#1959570)
+
+* Wed Jul 14 2021 Evgenii Kolesnikov <ekolesni@redhat.com> - 1.3.5-5
+- Add 'null' values handling to the yamlfilecontent probe (RHBZ#1981691)
+
+* Tue Jun 01 2021 Jan Černý <jcerny@redhat.com> - 1.3.5-4
+- Replace getlogin by cuserid
+
+* Mon May 10 2021 Evgenii Kolesnikov <ekolesni@redhat.com> - 1.3.5-3
+- Waive known issue with hugepages in upstream testsuite (RHBZ#1912000)
+- Fix issues reported by the coverity scan
+- Introduce OSBuild 'blueprint' fix type
+
+* Tue May 04 2021 Evgenii Kolesnikov <ekolesni@redhat.com> - 1.3.5-2
+- Fix changelog (add missing 1.3.3-6 entry)
+
+* Thu Apr 29 2021 Evgenii Kolesnikov <ekolesni@redhat.com> - 1.3.5-1
+- Upgrade to the latest upstream release (RHBZ#1953092)
+- Fix segfault when using --stig-viewer option and latest XML file from DoD (RHBZ#1912000)
+- Improve doc about --stig-viewer (RHBZ#1918759)
+- Backport an upstream patch adding CentOS CPE (RHBZ#1907935)
 
 * Wed Nov 25 2020 Evgenii Kolesnikov <ekolesni@redhat.com> - 1.3.4-5
 - Add check for non-local GPFS file system into Test Suite (RHBZ#1840578)
@@ -232,6 +252,10 @@ rm -rf $RPM_BUILD_ROOT
 
 * Tue Nov 10 2020 Jan Černý <jcerny@redhat.com> - 1.3.4-3
 - Fix memory allocation (RHBZ#1891770)
+
+* Thu Oct 29 2020 Evgenii Kolesnikov <ekolesni@redhat.com> - 1.3.3-6
+- Enable profile composition with a specific platform (RHBZ#1896676)
+- Enable YAML probe to work with sets of values (RHBZ#1895715)
 
 * Mon Oct 26 2020 Evgenii Kolesnikov <ekolesni@redhat.com> - 1.3.4-2
 - Fix problems uncovered by the Coverity Scan (RHBZ#1887794)
