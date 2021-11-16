@@ -1,6 +1,6 @@
 Name:           openscap
 Version:        1.3.5
-Release:        6%{?dist}
+Release:        9%{?dist}
 Summary:        Set of open source libraries enabling integration of the SCAP line of standards
 Group:          System Environment/Libraries
 License:        LGPLv2+
@@ -13,6 +13,14 @@ Patch4:         openscap-1.3.6-PR-1753-getlogin.patch
 Patch5:         openscap-1.3.6-PR-1756-yaml-nulls.patch
 Patch6:         openscap-1.3.6-PR-1779-initialize-crapi-once.patch
 Patch7:         openscap-1.3.6-PR-1788-test-rhbz1959570.patch
+Patch8:         openscap-1.3.6-PR-1810-blueprint-fix-extra.patch
+Patch9:         openscap-1.3.6-PR-1769-local-ds-components.patch
+Patch10:        openscap-1.3.6-PR-1786-document-local-files-in-oscap-ssh-man-page.patch
+Patch11:        openscap-1.3.6-PR-1772-UBI9.patch
+Patch12:        openscap-1.3.6-PR-1806-alternative-hostname.patch
+Patch13:        openscap-1.3.6-PR-1812-oscap-chroot-process58-empty-proc.patch
+Patch14:        openscap-1.3.6-PR-1827-memory-limit.patch
+Patch15:        openscap-1.3.6-PR-1828-remove-timestamp-from-user-manual.patch
 BuildRequires:  cmake >= 2.6
 BuildRequires:  swig libxml2-devel libxslt-devel perl-generators perl-XML-Parser
 BuildRequires:  rpm-devel
@@ -221,6 +229,19 @@ rm -rf $RPM_BUILD_ROOT
 %{_bindir}/oscap-run-sce-script
 
 %changelog
+* Wed Nov 10 2021 Jan Černý <jcerny@redhat.com> - 1.3.5-9
+- Lower memory limits and improve their checking (rhbz#2021851)
+- Remove timestamp from the user manual (rhbz#2022364)
+
+* Tue Nov 09 2021 Jan Černý <jcerny@redhat.com> - 1.3.5-8
+- Allow local DS components (rhbz#1970529)
+- Fix hostname detection in offline scan of UBI 9 images (rhbz#1893888)
+- Add an alternative source of hostname (rhbz#1977668)
+- Fix oscap-chroot errors in process58_probe caused by empty /proc (rhbz#2008922)
+
+* Thu Nov 04 2021 Evgenii Kolesnikov <ekolesni@redhat.com> - 1.3.5-7
+- Introduce support for Image Builder's Blueprint remediation type (rhbz#2020050)
+
 * Wed Jul 28 2021 Jan Černý <jcerny@redhat.com> - 1.3.5-6
 - Initialize crypto API only once (rhbz#1959570)
 
