@@ -1,6 +1,6 @@
 Name:           openscap
 Version:        1.3.5
-Release:        9%{?dist}
+Release:        10%{?dist}
 Summary:        Set of open source libraries enabling integration of the SCAP line of standards
 Group:          System Environment/Libraries
 License:        LGPLv2+
@@ -21,6 +21,7 @@ Patch12:        openscap-1.3.6-PR-1806-alternative-hostname.patch
 Patch13:        openscap-1.3.6-PR-1812-oscap-chroot-process58-empty-proc.patch
 Patch14:        openscap-1.3.6-PR-1827-memory-limit.patch
 Patch15:        openscap-1.3.6-PR-1828-remove-timestamp-from-user-manual.patch
+Patch16:        openscap-1.3.6-PR-1826-warning-local-files.patch
 BuildRequires:  cmake >= 2.6
 BuildRequires:  swig libxml2-devel libxslt-devel perl-generators perl-XML-Parser
 BuildRequires:  rpm-devel
@@ -229,6 +230,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_bindir}/oscap-run-sce-script
 
 %changelog
+* Fri Nov 19 2021 Jan Černý <jcerny@redhat.com> - 1.3.5-10
+- Print warning for local files
+
 * Wed Nov 10 2021 Jan Černý <jcerny@redhat.com> - 1.3.5-9
 - Lower memory limits and improve their checking (rhbz#2021851)
 - Remove timestamp from the user manual (rhbz#2022364)
