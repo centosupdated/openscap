@@ -1,3 +1,4 @@
+%define __python /usr/bin/python2
 %{!?python_sitelib: %global python_sitelib %(%{__python} -c "from distutils.sysconfig import get_python_lib; print get_python_lib()")}
 %{!?python_sitearch: %global python_sitearch %(%{__python} -c "from distutils.sysconfig import get_python_lib; print get_python_lib(1)")}
 
@@ -6,7 +7,7 @@ restorecon -R /usr/bin/oscap /usr/libexec/openscap; \
 
 Name:           openscap
 Version:        1.2.17
-Release:        13%{?dist}
+Release:        14%{?dist}
 Summary:        Set of open source libraries enabling integration of the SCAP line of standards
 Group:          System Environment/Libraries
 License:        LGPLv2+
@@ -39,6 +40,15 @@ Patch24:        openscap-1.2.18-cvrf-segfault.patch
 Patch25:        openscap-1.3.2-red-hat-errata-url-pr1388.patch
 Patch26:        openscap-1.3.4-rpmverifyfile_leak-PR_1565.patch
 Patch27:        openscap-1.2.18-gzip-compression-PR1576.patch
+Patch28:        openscap-1.3.4-fix_memory_leak_probe-file-PR_1594.patch
+Patch29:        openscap-1.2.18-fix_trailing_whitespace_in_playbooks-PR_1268.patch
+Patch30:        openscap-1.2.18-prevent_duplicate_vars_in_playbooks-PR_1274.patch
+Patch31:        openscap-1.3.2-show_check_identifiers_at_multi-check_rules-PR_1426.patch
+Patch32:        openscap-1.3.4-fix_memory_leaks-PR_1595.patch
+Patch33:        openscap-1.3.5-fix_testresult_benchmark-PR_1655.patch
+Patch34:        openscap-1.3.1-improve_stig-viewer_output-PR_1319.patch
+Patch35:        openscap-1.3.5-fix_segfaults_and_broken_test-PR_1669.patch
+Patch36:        openscap-1.2.18-memory-limits-PR_1803.patch
 BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 BuildRequires:  swig libxml2-devel libxslt-devel perl-XML-Parser
 BuildRequires:  rpm-devel
@@ -181,6 +191,15 @@ Tool for scanning Atomic containers.
 %patch25 -p1
 %patch26 -p1
 %patch27 -p1
+%patch28 -p1
+%patch29 -p1
+%patch30 -p1
+%patch31 -p1
+%patch32 -p1
+%patch33 -p1
+%patch34 -p1
+%patch35 -p1
+%patch36 -p1
 
 %build
 %ifarch sparc64
@@ -336,6 +355,15 @@ rm -rf $RPM_BUILD_ROOT
 
 
 %changelog
+* Wed Aug 11 2021 Marcus Burghardt <maburgha@redhat.com> - 1.2.17-14
+- Fix memory leaks in probe-api (RHBZ#1861793)
+- Prevent duplicate variables in Ansible Playbooks (RHBZ#1944683)
+- Fix trailing whitespace in Ansible Playbooks
+- Fix inconsistent result from security_patches_up_to_date (RHBZ#1858502)
+- Fix multiple segfaults and broken test (RHBZ#1911999)
+- Improve --stig-viewer output when there is no 1:1 connection between rules
+- Lower memory limits and improve their checking (RHBZ#1932833)
+
 * Mon Sep 21 2020 Jan Černý <jcerny@redhat.com> - 1.2.17-13
 - Enable gzip compression when downloading remote content (RHBZ#1870147)
 
