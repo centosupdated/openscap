@@ -1,6 +1,6 @@
 Name:           openscap
 Version:        1.3.5
-Release:        8%{?dist}
+Release:        13%{?dist}
 Epoch:          1
 Summary:        Set of open source libraries enabling integration of the SCAP line of standards
 License:        LGPLv2+
@@ -16,6 +16,17 @@ Patch7:         openscap-1.3.6-yamlfile-null-pr-1756.patch
 Patch8:         openscap-1.3.6-coverity-issues-pr-1748.patch
 Patch9:         openscap-1.3.6-coverity-issues-pr-1778.patch
 Patch10:        openscap-1.3.6-disable-sha1-md5-pr-1781.patch
+Patch11:        openscap-1.3.6-http_error_fix-PR_1805.patch
+Patch12:        openscap-1.3.6-empty-proc-in-offline-pr-1812.patch
+Patch13:        openscap-1.3.6-initialize-crapi-once-pr-1779.patch
+Patch14:        openscap-1.3.6-test-rhbz1959570-pr-1788.patch
+Patch15:        openscap-1.3.6-blueprint-fix-pr-1749.patch
+Patch16:        openscap-1.3.6-blueprint-toml-pr-1810.patch
+Patch17:        openscap-1.3.6-local-files-pr-1769.patch
+Patch18:        openscap-1.3.6-oscap-ssh-local-files-pr-1786.patch
+Patch19:        openscap-1.3.6-alternative-hostname-pr-1806.patch
+Patch20:        openscap-1.3.6-memory-limit-pr-1827.patch
+Patch21:        openscap-1.3.6-warning-local-files-pr-1826.patch
 BuildRequires:  make
 BuildRequires:  cmake >= 2.6
 BuildRequires:  gcc
@@ -206,6 +217,24 @@ pathfix.py -i %{__python3} -p -n $RPM_BUILD_ROOT%{_bindir}/scap-as-rpm
 %{_bindir}/oscap-run-sce-script
 
 %changelog
+* Fri Nov 19 2021 Jan Černý <jcerny@redhat.com> - 1:1.3.5-13
+- Print warning for local files
+
+* Tue Nov 09 2021 Jan Černý <jcerny@redhat.com> - 1:1.3.5-12
+- Allow using local files instead of remote resources (rhbz#2015518)
+- Add an alternative source of hostname (rhbz#2021509)
+- Lower memory limits and improve their checking (rhbz#2022362)
+
+* Thu Nov 04 2021 Jan Černý <jcerny@redhat.com> - 1:1.3.5-11
+- Initialize crypto API only once (rhbz#2020044)
+- Add support for Blueprint remediations (rhbz#2020052)
+
+* Mon Nov 01 2021 Evgenii Kolesnikov <ekolesni@redhat.com> - 1:1.3.5-10
+- Fix process58 probe errors when scanning minimalist filesystem in offline mode (rhbz#2019054)
+
+* Mon Nov 01 2021 Matej Tyc <matyc@redhat.com> - 1:1.3.5-9
+- Fix bad handling of HTTP error code (rhbz#2002733)
+
 * Fri Aug 27 2021 Jan Černý <jcerny@redhat.com> - 1:1.3.5-8
 - Revert Epoch removal
 
