@@ -1,32 +1,15 @@
 Name:           openscap
-Version:        1.3.5
-Release:        13%{?dist}
+Version:        1.3.6
+Release:        3%{?dist}
 Epoch:          1
 Summary:        Set of open source libraries enabling integration of the SCAP line of standards
 License:        LGPLv2+
 URL:            http://www.open-scap.org/
 Source0:        https://github.com/OpenSCAP/%{name}/releases/download/%{version}/%{name}-%{version}.tar.gz
-Patch1:         openscap-1.3.6-waive-hugetables-pr-1745.patch
-Patch2:         openscap-1.3.6-replace-getlogin-pr-1753.patch
-Patch3:         openscap-1.3.6-rpath-pr-1765.patch
-Patch4:         openscap-1.3.6-ubi9-pr-1772.patch
-Patch5:         openscap-1.3.6-rpminspect-xml-pr-1773.patch
-Patch6:         openscap-1.3.6-fix-failing-test-pr-1775.patch
-Patch7:         openscap-1.3.6-yamlfile-null-pr-1756.patch
-Patch8:         openscap-1.3.6-coverity-issues-pr-1748.patch
-Patch9:         openscap-1.3.6-coverity-issues-pr-1778.patch
-Patch10:        openscap-1.3.6-disable-sha1-md5-pr-1781.patch
-Patch11:        openscap-1.3.6-http_error_fix-PR_1805.patch
-Patch12:        openscap-1.3.6-empty-proc-in-offline-pr-1812.patch
-Patch13:        openscap-1.3.6-initialize-crapi-once-pr-1779.patch
-Patch14:        openscap-1.3.6-test-rhbz1959570-pr-1788.patch
-Patch15:        openscap-1.3.6-blueprint-fix-pr-1749.patch
-Patch16:        openscap-1.3.6-blueprint-toml-pr-1810.patch
-Patch17:        openscap-1.3.6-local-files-pr-1769.patch
-Patch18:        openscap-1.3.6-oscap-ssh-local-files-pr-1786.patch
-Patch19:        openscap-1.3.6-alternative-hostname-pr-1806.patch
-Patch20:        openscap-1.3.6-memory-limit-pr-1827.patch
-Patch21:        openscap-1.3.6-warning-local-files-pr-1826.patch
+Patch1:         openscap-1.3.7-PR-1841-coverity.patch
+Patch2:         openscap-1.3.7-PR-1843-fix-test-ds-misc.patch
+Patch3:         openscap-1.3.7-PR-1844-fix-test-ds-misc-2.patch
+Patch4:         openscap-1.3.7-PR-1846-file-permissions.patch
 BuildRequires:  make
 BuildRequires:  cmake >= 2.6
 BuildRequires:  gcc
@@ -165,6 +148,12 @@ pathfix.py -i %{__python3} -p -n $RPM_BUILD_ROOT%{_bindir}/scap-as-rpm
 
 %ldconfig_scriptlets
 
+# enable oscap-remediate.service here for now
+# https://github.com/hughsie/PackageKit/issues/401
+# https://bugzilla.redhat.com/show_bug.cgi?id=1833176
+mkdir -p %{buildroot}%{_unitdir}/system-update.target.wants/
+ln -sf ../oscap-remediate.service %{buildroot}%{_unitdir}/system-update.target.wants/oscap-remediate.service
+
 %files
 %doc AUTHORS NEWS README.md
 %license COPYING
@@ -197,7 +186,12 @@ pathfix.py -i %{__python3} -p -n $RPM_BUILD_ROOT%{_bindir}/scap-as-rpm
 %{_bindir}/oscap
 %{_mandir}/man8/oscap-chroot.8.gz
 %{_bindir}/oscap-chroot
+%{_mandir}/man8/oscap-remediate-offline.8.gz
+%{_bindir}/oscap-remediate-offline
 %{_sysconfdir}/bash_completion.d
+%{_libexecdir}/oscap-remediate
+%{_unitdir}/oscap-remediate.service
+%{_unitdir}/system-update.target.wants/
 
 %files utils
 %doc docs/oscap-scan.cron
@@ -217,6 +211,18 @@ pathfix.py -i %{__python3} -p -n $RPM_BUILD_ROOT%{_bindir}/scap-as-rpm
 %{_bindir}/oscap-run-sce-script
 
 %changelog
+* Mon Feb 07 2022 Jan Černý <jcerny@redhat.com> - 1:1.3.6-3
+- Prevent file permission errors (rhbz#2048571)
+
+* Mon Jan 31 2022 Jan Černý <jcerny@redhat.com> - 1.3.6-2
+- Fix coverity issues
+- Prevent fails of test_ds_misc.sh
+
+* Thu Jan 20 2022 Jan Černý <jcerny@redhat.com> - 1:1.3.6-1
+- Upgrade to the latest upstream release (rhbz#2041782)
+- Select and exclude groups of rules on the command line (rhbz#2020580, rhbz#2020581)
+- The boot-time remediation service for systemd's Offline Update mode
+
 * Fri Nov 19 2021 Jan Černý <jcerny@redhat.com> - 1:1.3.5-13
 - Print warning for local files
 
