@@ -1,18 +1,14 @@
 Name:           openscap
-Version:        1.3.5
-Release:        6%{?dist}
+Version:        1.3.6
+Release:        3%{?dist}
 Summary:        Set of open source libraries enabling integration of the SCAP line of standards
 Group:          System Environment/Libraries
 License:        LGPLv2+
 URL:            http://www.open-scap.org/
 Source0:        https://github.com/OpenSCAP/%{name}/releases/download/%{version}/%{name}-%{version}.tar.gz
-Patch1:         openscap-1.3.6-PR-1745-waive-hugepages.patch
-Patch2:         openscap-1.3.6-PR-1748-covscan.patch
-Patch3:         openscap-1.3.6-PR-1749-blueprint-fix.patch
-Patch4:         openscap-1.3.6-PR-1753-getlogin.patch
-Patch5:         openscap-1.3.6-PR-1756-yaml-nulls.patch
-Patch6:         openscap-1.3.6-PR-1779-initialize-crapi-once.patch
-Patch7:         openscap-1.3.6-PR-1788-test-rhbz1959570.patch
+Patch1:         openscap-1.3.7-PR-1841-coverity.patch
+Patch2:         openscap-1.3.7-PR-1843-fix-test-ds-misc.patch
+Patch3:         openscap-1.3.7-PR-1844-fix-test-ds-misc-2.patch
 BuildRequires:  cmake >= 2.6
 BuildRequires:  swig libxml2-devel libxslt-devel perl-generators perl-XML-Parser
 BuildRequires:  rpm-devel
@@ -162,6 +158,12 @@ find $RPM_BUILD_ROOT -name '*.la' -exec rm -f {} ';'
 # fix python shebangs
 pathfix.py -i %{__python3} -p -n $RPM_BUILD_ROOT%{_bindir}/scap-as-rpm
 
+# enable oscap-remediate.service here for now
+# https://github.com/hughsie/PackageKit/issues/401
+# https://bugzilla.redhat.com/show_bug.cgi?id=1833176
+mkdir -p %{buildroot}%{_unitdir}/system-update.target.wants/
+ln -sf ../oscap-remediate.service %{buildroot}%{_unitdir}/system-update.target.wants/oscap-remediate.service
+
 %clean
 rm -rf $RPM_BUILD_ROOT
 
@@ -201,7 +203,12 @@ rm -rf $RPM_BUILD_ROOT
 %{_bindir}/oscap
 %{_mandir}/man8/oscap-chroot.8.gz
 %{_bindir}/oscap-chroot
+%{_mandir}/man8/oscap-remediate-offline.8.gz
+%{_bindir}/oscap-remediate-offline
 %{_sysconfdir}/bash_completion.d
+%{_libexecdir}/oscap-remediate
+%{_unitdir}/oscap-remediate.service
+%{_unitdir}/system-update.target.wants/
 
 %files utils
 %doc docs/oscap-scan.cron
@@ -221,6 +228,34 @@ rm -rf $RPM_BUILD_ROOT
 %{_bindir}/oscap-run-sce-script
 
 %changelog
+* Wed Feb 02 2022 Jan Černý <jcerny@redhat.com> - 1.3.6-3
+- Prevent fails of test_ds_misc.sh
+
+* Mon Jan 31 2022 Jan Černý <jcerny@redhat.com> - 1.3.6-2
+- Fix coverity issues
+- Prevent fails of test_ds_misc.sh
+
+* Thu Jan 20 2022 Jan Černý <jcerny@redhat.com> - 1.3.6-1
+- Upgrade to the latest upstream release (rhbz#2041781)
+- Select and exclude groups of rules on the command line
+- The boot-time remediation service for systemd's Offline Update mode
+
+* Fri Nov 19 2021 Jan Černý <jcerny@redhat.com> - 1.3.5-10
+- Print warning for local files
+
+* Wed Nov 10 2021 Jan Černý <jcerny@redhat.com> - 1.3.5-9
+- Lower memory limits and improve their checking (rhbz#2021851)
+- Remove timestamp from the user manual (rhbz#2022364)
+
+* Tue Nov 09 2021 Jan Černý <jcerny@redhat.com> - 1.3.5-8
+- Allow local DS components (rhbz#1970529)
+- Fix hostname detection in offline scan of UBI 9 images (rhbz#1893888)
+- Add an alternative source of hostname (rhbz#1977668)
+- Fix oscap-chroot errors in process58_probe caused by empty /proc (rhbz#2008922)
+
+* Thu Nov 04 2021 Evgenii Kolesnikov <ekolesni@redhat.com> - 1.3.5-7
+- Introduce support for Image Builder's Blueprint remediation type (rhbz#2020050)
+
 * Wed Jul 28 2021 Jan Černý <jcerny@redhat.com> - 1.3.5-6
 - Initialize crypto API only once (rhbz#1959570)
 
