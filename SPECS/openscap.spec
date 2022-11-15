@@ -1,6 +1,6 @@
 Name:           openscap
 Version:        1.3.6
-Release:        3%{?dist}
+Release:        4%{?dist}
 Epoch:          1
 Summary:        Set of open source libraries enabling integration of the SCAP line of standards
 License:        LGPLv2+
@@ -10,6 +10,10 @@ Patch1:         openscap-1.3.7-PR-1841-coverity.patch
 Patch2:         openscap-1.3.7-PR-1843-fix-test-ds-misc.patch
 Patch3:         openscap-1.3.7-PR-1844-fix-test-ds-misc-2.patch
 Patch4:         openscap-1.3.7-PR-1846-file-permissions.patch
+Patch5:         openscap-1.3.7-PR-1861-failed-to-check-available-memory.patch
+Patch6:         openscap-1.3.7-PR-1874-unit-test-read-common-sizet.patch
+Patch7:         openscap-1.3.7-PR-1875-reset-errno-strtol.patch
+Patch8:         openscap-1.3.7-PR-1876-disable-oscap-remediate.patch
 BuildRequires:  make
 BuildRequires:  cmake >= 2.6
 BuildRequires:  gcc
@@ -126,6 +130,7 @@ for developing applications that use %{name}-engine-sce.
     -DENABLE_DOCS=ON \
     -DENABLE_PERL=OFF \
     -DENABLE_OSCAP_UTIL_DOCKER=OFF \
+    -DENABLE_OSCAP_REMEDIATE_SERVICE=OFF \
     -DOPENSCAP_PROBE_UNIX_GCONF=OFF \
     -DOPENSCAP_ENABLE_SHA1=OFF \
     -DOPENSCAP_ENABLE_MD5=OFF \
@@ -147,12 +152,6 @@ find $RPM_BUILD_ROOT -name '*.la' -exec rm -f {} ';'
 pathfix.py -i %{__python3} -p -n $RPM_BUILD_ROOT%{_bindir}/scap-as-rpm
 
 %ldconfig_scriptlets
-
-# enable oscap-remediate.service here for now
-# https://github.com/hughsie/PackageKit/issues/401
-# https://bugzilla.redhat.com/show_bug.cgi?id=1833176
-mkdir -p %{buildroot}%{_unitdir}/system-update.target.wants/
-ln -sf ../oscap-remediate.service %{buildroot}%{_unitdir}/system-update.target.wants/oscap-remediate.service
 
 %files
 %doc AUTHORS NEWS README.md
@@ -186,12 +185,7 @@ ln -sf ../oscap-remediate.service %{buildroot}%{_unitdir}/system-update.target.w
 %{_bindir}/oscap
 %{_mandir}/man8/oscap-chroot.8.gz
 %{_bindir}/oscap-chroot
-%{_mandir}/man8/oscap-remediate-offline.8.gz
-%{_bindir}/oscap-remediate-offline
 %{_sysconfdir}/bash_completion.d
-%{_libexecdir}/oscap-remediate
-%{_unitdir}/oscap-remediate.service
-%{_unitdir}/system-update.target.wants/
 
 %files utils
 %doc docs/oscap-scan.cron
@@ -211,6 +205,10 @@ ln -sf ../oscap-remediate.service %{buildroot}%{_unitdir}/system-update.target.w
 %{_bindir}/oscap-run-sce-script
 
 %changelog
+* Thu Jul 21 2022 Jan Černý <jcerny@redhat.com> - 1:1.3.6-4
+- Fix potential invalid scan results in OpenSCAP (rhbz#2109485)
+- Remove oscap-remediate service (rhbz#2111358)
+
 * Mon Feb 07 2022 Jan Černý <jcerny@redhat.com> - 1:1.3.6-3
 - Prevent file permission errors (rhbz#2048571)
 
