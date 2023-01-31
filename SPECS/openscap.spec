@@ -1,18 +1,11 @@
 Name:           openscap
-Version:        1.3.6
-Release:        4%{?dist}
+Version:        1.3.7
+Release:        1%{?dist}
 Summary:        Set of open source libraries enabling integration of the SCAP line of standards
 Group:          System Environment/Libraries
 License:        LGPLv2+
 URL:            http://www.open-scap.org/
 Source0:        https://github.com/OpenSCAP/%{name}/releases/download/%{version}/%{name}-%{version}.tar.gz
-Patch1:         openscap-1.3.7-PR-1841-coverity.patch
-Patch2:         openscap-1.3.7-PR-1843-fix-test-ds-misc.patch
-Patch3:         openscap-1.3.7-PR-1844-fix-test-ds-misc-2.patch
-Patch4:         openscap-1.3.7-PR-1861-failed-to-check-available-memory.patch
-Patch5:         openscap-1.3.7-PR-1874-unit-test-read-common-sizet.patch
-Patch6:         openscap-1.3.7-PR-1875-reset-errno-strtol.patch
-Patch7:         openscap-1.3.7-PR-1876-disable-oscap-remediate.patch
 BuildRequires:  cmake >= 2.6
 BuildRequires:  swig libxml2-devel libxslt-devel perl-generators perl-XML-Parser
 BuildRequires:  rpm-devel
@@ -222,6 +215,11 @@ rm -rf $RPM_BUILD_ROOT
 %{_bindir}/oscap-run-sce-script
 
 %changelog
+* Fri Jan 27 2023 Jan Černý <jcerny@redhat.com> - 1.3.7-1
+- Upgrade to the latest upstream release (rhbz#2159290)
+- Fix error when processing OVAL filters (rhbz#2126882)
+- Don't emit xmlfilecontent items if XPath doesn't match (rhbz#2139060)
+
 * Thu Jul 21 2022 Jan Černý <jcerny@redhat.com> - 1.3.6-4
 - Fix potential invalid scan results in OpenSCAP (rhbz#2111040)
 - Remove oscap-remediate service (rhbz#2111360)
