@@ -1,6 +1,6 @@
 Name:           openscap
 Version:        1.3.6
-Release:        4%{?dist}
+Release:        5%{?dist}
 Epoch:          1
 Summary:        Set of open source libraries enabling integration of the SCAP line of standards
 License:        LGPLv2+
@@ -14,6 +14,7 @@ Patch5:         openscap-1.3.7-PR-1861-failed-to-check-available-memory.patch
 Patch6:         openscap-1.3.7-PR-1874-unit-test-read-common-sizet.patch
 Patch7:         openscap-1.3.7-PR-1875-reset-errno-strtol.patch
 Patch8:         openscap-1.3.7-PR-1876-disable-oscap-remediate.patch
+Patch9:         openscap-1.3.7-PR-1891-xmlfilecontent.patch
 BuildRequires:  make
 BuildRequires:  cmake >= 2.6
 BuildRequires:  gcc
@@ -205,6 +206,9 @@ pathfix.py -i %{__python3} -p -n $RPM_BUILD_ROOT%{_bindir}/scap-as-rpm
 %{_bindir}/oscap-run-sce-script
 
 %changelog
+* Mon Jan 30 2023 Jan Černý <jcerny@redhat.com> - 1:1.3.6-5
+- Don't emit xmlfilecontent items if XPath doesn't match (rhbz#2165580)
+
 * Thu Jul 21 2022 Jan Černý <jcerny@redhat.com> - 1:1.3.6-4
 - Fix potential invalid scan results in OpenSCAP (rhbz#2109485)
 - Remove oscap-remediate service (rhbz#2111358)
