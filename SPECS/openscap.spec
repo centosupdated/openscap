@@ -7,7 +7,7 @@ restorecon -R /usr/bin/oscap /usr/libexec/openscap; \
 
 Name:           openscap
 Version:        1.2.17
-Release:        14%{?dist}
+Release:        15%{?dist}
 Summary:        Set of open source libraries enabling integration of the SCAP line of standards
 Group:          System Environment/Libraries
 License:        LGPLv2+
@@ -49,6 +49,7 @@ Patch33:        openscap-1.3.5-fix_testresult_benchmark-PR_1655.patch
 Patch34:        openscap-1.3.1-improve_stig-viewer_output-PR_1319.patch
 Patch35:        openscap-1.3.5-fix_segfaults_and_broken_test-PR_1669.patch
 Patch36:        openscap-1.2.18-memory-limits-PR_1803.patch
+Patch37:        openscap-1.3.7-prevent_memory_error-PR_1861.patch
 BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 BuildRequires:  swig libxml2-devel libxslt-devel perl-XML-Parser
 BuildRequires:  rpm-devel
@@ -200,6 +201,7 @@ Tool for scanning Atomic containers.
 %patch34 -p1
 %patch35 -p1
 %patch36 -p1
+%patch37 -p1
 
 %build
 %ifarch sparc64
@@ -355,6 +357,9 @@ rm -rf $RPM_BUILD_ROOT
 
 
 %changelog
+* Tue Jan 31 2023 Jan Černý <jcerny@redhat.com> - 1.2.17-15
+- Prevent memory errors (rhbz#2111041)
+
 * Wed Aug 11 2021 Marcus Burghardt <maburgha@redhat.com> - 1.2.17-14
 - Fix memory leaks in probe-api (RHBZ#1861793)
 - Prevent duplicate variables in Ansible Playbooks (RHBZ#1944683)
